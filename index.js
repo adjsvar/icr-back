@@ -2,12 +2,12 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 
-const PORT = 3001;
 const AUDIO_BASE_PATH = path.join(__dirname, '..', 'frontend', 'public', 'assets', 'audio');
 
 const server = http.createServer((req, res) => {
-  // Simple CORS
-  res.setHeader('Access-Control-Allow-Origin', '*');
+  // CORS Dinámico para Railway
+  const allowedOrigin = process.env.FRONTEND_URL || '*';
+  res.setHeader('Access-Control-Allow-Origin', allowedOrigin);
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
 
@@ -131,6 +131,8 @@ const server = http.createServer((req, res) => {
   res.end();
 });
 
-server.listen(PORT, () => {
-  console.log(`Servidor nativo de ICR Worship en http://localhost:${PORT}`);
+const PORT = process.env.PORT || 3001;
+
+server.listen(PORT, '0.0.0.0', () => {
+  console.log(`Servidor nativo de ICR Worship en puerto ${PORT}`);
 });
