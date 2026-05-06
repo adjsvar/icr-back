@@ -4,8 +4,9 @@ const path = require('path');
 const { URL } = require('url');
 
 const AUDIO_BASE_PATH = path.join(__dirname, 'data');
-
 const server = http.createServer((req, res) => {
+  console.log(`[${new Date().toISOString()}] ${req.method} ${req.url}`);
+
   const origin = req.headers.origin;
   const productionOrigin = process.env.FRONTEND_URL;
   
