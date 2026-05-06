@@ -38,9 +38,33 @@ const server = http.createServer((req, res) => {
     const fullPath = path.join(AUDIO_BASE_PATH, filePath);
     if (fs.existsSync(fullPath) && fs.lstatSync(fullPath).isFile()) {
       const ext = path.extname(fullPath).toLowerCase();
+      const stats = fs.statSync(fullPath);
       const contentType = ext === '.mp3' ? 'audio/mpeg' : 'text/plain; charset=utf-8';
-      res.writeHead(200, { 'Content-Type': contentType });
-      fs.createReadStream(fullPath).pipe(res);
+
+      // Soporte para Rangos (Seeking)
+      const range = req.headers.range;
+      if (range && ext === '.mp3') {
+        const parts = range.replace(/bytes=/, "").split("-");
+        const start = parseInt(parts[0], 10);
+        const end = parts[1] ? parseInt(parts[1], 10) : stats.size - 1;
+        const chunksize = (end - start) + 1;
+        const file = fs.createReadStream(fullPath, { start, end });
+        const head = {
+          'Content-Range': `bytes ${start}-${end}/${stats.size}`,
+          'Accept-Ranges': 'bytes',
+          'Content-Length': chunksize,
+          'Content-Type': contentType,
+        };
+        res.writeHead(206, head);
+        file.pipe(res);
+      } else {
+        const head = {
+          'Content-Length': stats.size,
+          'Content-Type': contentType,
+        };
+        res.writeHead(200, head);
+        fs.createReadStream(fullPath).pipe(res);
+      }
     } else {
       res.writeHead(404);
       res.end('File not found');
